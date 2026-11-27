@@ -1,0 +1,59 @@
+@model List<Workspace>
+@{
+    ViewData["Title"] = "Workspacelerim";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0" style="color: #F97316;">Workspacelerim</h2>
+        <div class="d-flex gap-2">
+            <a asp-action="Join" class="btn btn-outline-brand">
+                <i class="bi bi-link-45deg"></i> Davet Koduyla Katıl
+            </a>
+            <a asp-action="Create" class="btn btn-brand">
+                <i class="bi bi-plus-lg"></i> Yeni Workspace
+            </a>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <div style="font-size: 4rem; color: #FED7AA;">📋</div>
+            <h4 class="mt-3 text-muted">Henüz bir workspace yok</h4>
+            <p class="text-muted">Yeni bir workspace oluşturarak başlayın veya davet koduyla bir workspaceye katılın</p>
+            <div class="d-flex gap-2 justify-content-center mt-3">
+                <a asp-action="Create" class="btn btn-brand">Yeni Workspace Oluştur</a>
+                <a asp-action="Join" class="btn btn-outline-brand">Davet Koduyla Katıl</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var ws in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card workspace-card h-100">
+                        <a asp-action="Board" asp-route-id="@ws.Id" class="text-decoration-none">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold text-dark">@ws.Name</h5>
+                                <p class="text-muted small mb-2">
+                                    <span class="badge bg-brand-light text-brand-dark me-1">👤 @ws.Members.Count üye</span>
+                                    <span class="badge bg-brand-light text-brand-dark">📋 @ws.Headings.Count başlık</span>
+                                </p>
+                                <p class="text-muted small">Sahip: @ws.Owner.Username</p>
+                            </div>
+                        </a>
+                        <div class="card-footer bg-transparent border-0 pb-3 pt-0 d-flex justify-content-between align-items-center">
+                            <span class="text-muted small">Oluşturulma: @ws.CreatedAt.ToString("dd.MM.yyyy")</span>
+                            <a asp-action="Invite" asp-route-id="@ws.Id" class="btn btn-sm btn-brand" style="font-size: 0.75rem; padding: 3px 10px;">
+                                🔗 Davet Et
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

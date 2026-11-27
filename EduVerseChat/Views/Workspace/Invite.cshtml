@@ -1,0 +1,45 @@
+@model Workspace
+@{
+    ViewData["Title"] = "Davet Linki";
+}
+
+<div class="container py-4" style="max-width: 500px;">
+    <h2 class="fw-bold mb-4" style="color: #F97316;">Davet Linki</h2>
+    <p class="text-muted mb-3">Aşağıdaki davet kodunu paylaşarak arkadaşlarınızı bu workspaceye davet edebilirsiniz.</p>
+
+    <div class="card p-4 text-center" style="border: 2px dashed #F97316; border-radius: 12px;">
+        <p class="text-muted small mb-1">Davet Kodu</p>
+        <h3 class="fw-bold mb-3" style="color: #F97316; letter-spacing: 4px;">@Model.InviteCode</h3>
+        <button class="btn btn-brand btn-sm" onclick="copyInviteCode()">Kodu Kopyala</button>
+    </div>
+
+    <div class="mt-4">
+        <p class="text-muted small">Davet linki:</p>
+        <div class="input-group">
+            <input type="text" id="inviteUrl" class="form-control" readonly value="@($"{Context.Request.Scheme}://{Context.Request.Host}/Workspace/Join?inviteCode={Model.InviteCode}")" />
+            <button class="btn btn-brand" onclick="copyInviteUrl()">Kopyala</button>
+        </div>
+    </div>
+
+    <a asp-action="Board" asp-route-id="@Model.Id" class="btn btn-outline-brand w-100 mt-4">Workspaceye Dön</a>
+</div>
+
+@section Scripts {
+    <script>
+        function copyInviteCode() {
+            navigator.clipboard.writeText('@Model.InviteCode');
+            showToast('Davet kodu kopyalandı!');
+        }
+        function copyInviteUrl() {
+            navigator.clipboard.writeText(document.getElementById('inviteUrl').value);
+            showToast('Davet linki kopyalandı!');
+        }
+        function showToast(msg) {
+            var t = document.createElement('div');
+            t.className = 'toast-msg';
+            t.textContent = msg;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 2000);
+        }
+    </script>
+}

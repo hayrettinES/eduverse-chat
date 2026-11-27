@@ -1,0 +1,41 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CollabBoard</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="icon" href="~/favicon.ico" />
+</head>
+<body>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <header>
+            <nav class="navbar navbar-expand-sm navbar-white shadow-sm" style="background: white; border-bottom: 3px solid #F97316;">
+                <div class="container-fluid">
+                    <a class="navbar-brand fw-bold" asp-controller="Workspace" asp-action="Index" style="color: #F97316; font-size: 1.3rem;">
+                        <svg width="24" height="24" fill="#F97316" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                        CollabBoard
+                    </a>
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="text-muted small">👤 @User.Identity.Name</span>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-brand">Çıkış</button>
+                        </form>
+                    </div>
+                </div>
+            </nav>
+        </header>
+    }
+
+    <main role="main" class="@(User.Identity?.IsAuthenticated == true ? "" : "")">
+        @RenderBody()
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

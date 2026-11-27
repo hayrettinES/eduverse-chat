@@ -1,0 +1,61 @@
+@model RegisterViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kayıt Ol - CollabBoard</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        :root { --brand: #F97316; --brand-dark: #EA580C; }
+        body { background: linear-gradient(135deg, #FFF7ED 0%, #FFFFFF 50%, #FFEDD5 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .login-card { background: white; border-radius: 16px; box-shadow: 0 4px 24px rgba(249,115,22,0.1); padding: 48px 40px; max-width: 420px; width: 100%; }
+        .brand-title { color: var(--brand); font-weight: 800; font-size: 2rem; }
+        .btn-brand { background: var(--brand); color: white; border: none; border-radius: 10px; padding: 12px; font-weight: 600; }
+        .btn-brand:hover { background: var(--brand-dark); color: white; }
+        .form-control { border-radius: 10px; padding: 12px 16px; border: 2px solid #FED7AA; }
+        .form-control:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(249,115,22,0.15); }
+        a.brand-link { color: var(--brand); text-decoration: none; font-weight: 600; }
+        a.brand-link:hover { color: var(--brand-dark); }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="text-center mb-4">
+            <h1 class="brand-title">CollabBoard</h1>
+            <p class="text-muted">Yeni hesap oluştur</p>
+        </div>
+
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <form asp-action="Register" method="post">
+            <div class="mb-3">
+                <label asp-for="Username" class="form-label fw-semibold">Kullanıcı Adı</label>
+                <input asp-for="Username" class="form-control" placeholder="Kullanıcı adınızı belirleyin" />
+                <span asp-validation-for="Username" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label fw-semibold">Şifre</label>
+                <input asp-for="Password" class="form-control" placeholder="Şifrenizi belirleyin" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="ConfirmPassword" class="form-label fw-semibold">Şifre Tekrar</label>
+                <input asp-for="ConfirmPassword" class="form-control" placeholder="Şifrenizi tekrar girin" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-brand w-100 mb-3">Kayıt Ol</button>
+            <div class="text-center">
+                <span class="text-muted">Zaten hesabın var mı? </span>
+                <a asp-action="Login" class="brand-link">Giriş Yap</a>
+            </div>
+        </form>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

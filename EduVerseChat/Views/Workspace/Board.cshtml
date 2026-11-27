@@ -1,0 +1,293 @@
+@model Workspace
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="board-container">
+    <!-- Top Bar -->
+    <div class="board-topbar">
+        <div class="d-flex align-items-center gap-3">
+            <a asp-action="Index" class="btn-back" title="Geri">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 10H5m0 0l4-4m-4 4l4 4"/></svg>
+            </a>
+            <h4 class="mb-0 fw-bold text-dark">@Model.Name</h4>
+            <span class="badge bg-brand">@Model.Members.Count üye</span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <div class="invite-code-box">
+                <span class="text-muted small">Davet Kodu:</span>
+                <span class="fw-bold" style="color: #F97316; letter-spacing: 2px; font-size: 0.85rem;">@Model.InviteCode</span>
+                <button class="btn-copy-code" onclick="copyCode('@Model.InviteCode)" title="Kopyala">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                </button>
+            </div>
+            <button class="btn btn-sm btn-outline-brand" onclick="toggleChat()">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                Sohbet
+            </button>
+            <a asp-action="Invite" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-brand">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                Davet Linki
+            </a>
+        </div>
+    </div>
+
+    <div class="board-body">
+        <!-- Board (Headings & Cards) -->
+        <div class="board-columns" id="boardColumns">
+            @foreach (var heading in Model.Headings)
+            {
+                <div class="heading-column" data-heading-id="@heading.Id">
+                    <div class="heading-header">
+                        <h6 class="fw-bold mb-0" id="heading-title-@heading.Id">@heading.Title</h6>
+                        <div class="d-flex gap-1">
+                            <button class="btn-icon" onclick="addCard(@heading.Id)" title="Kart Ekle">+</button>
+                            <button class="btn-icon text-danger" onclick="deleteHeading(@heading.Id)" title="Başlığı Sil">&times;</button>
+                        </div>
+                    </div>
+                    <div class="cards-container" id="cards-@heading.Id">
+                        @foreach (var card in heading.Cards)
+                        {
+                            <div class="card-item" data-card-id="@card.Id">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <span class="card-title">@card.Title</span>
+                                    <button class="btn-icon-sm text-danger" onclick="deleteCard(@card.Id, this)" title="Sil">&times;</button>
+                                </div>
+                                @if (!string.IsNullOrEmpty(card.Description))
+                                {
+                                    <p class="card-desc small text-muted mb-0 mt-1">@card.Description</p>
+                                }
+                                @if (card.AssignedTo != null)
+                                {
+                                    <span class="badge bg-brand-light text-brand-dark mt-1">👤 @card.AssignedTo.Username</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <button class="btn-add-card" onclick="addCard(@heading.Id)">+ Kart Ekle</button>
+                </div>
+            }
+
+            <!-- Add Heading Button -->
+            <div class="heading-column add-heading-col" onclick="addHeading()">
+                <div class="text-center text-muted">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <p class="mb-0 mt-1 small fw-semibold">Yeni Başlık Ekle</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Panel -->
+        <div class="chat-panel" id="chatPanel">
+            <div class="chat-header">
+                <h6 class="fw-bold mb-0">💬 Sohbet</h6>
+                <button class="btn-icon" onclick="toggleChat()">&times;</button>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="text-center text-muted py-5">
+                    <p class="mb-0">Mesajlar yükleniyor...</p>
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <div id="typingIndicator" class="typing-indicator" style="display:none;">
+                    <span class="text-muted small"></span> yazıyor...
+                </div>
+                <div class="d-flex gap-2">
+                    <input type="text" id="messageInput" class="form-control" placeholder="Mesajınızı yazın..." />
+                    <button class="btn btn-brand" onclick="sendMessage()">Gönder</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Card Modal -->
+<div class="modal fade" id="cardModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content" style="border-radius: 12px;">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">Yeni Kart</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="cardHeadingId" />
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Kart Adı</label>
+                    <input type="text" id="cardTitle" class="form-control" placeholder="Kart adını girin" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Açıklama (opsiyonel)</label>
+                    <textarea id="cardDescription" class="form-control" rows="3" placeholder="Açıklama girin"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-brand" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-brand" onclick="saveCard()">Kaydet</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/microsoft/signalr/signalr.js"></script>
+    <script>
+        const WORKSPACE_ID = @Model.Id;
+        let chatOpen = false;
+
+        // === SignalR ===
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/chathub")
+            .withAutomaticReconnect()
+            .build();
+
+        connection.on("ReceiveMessage", function(msg) {
+            appendMessage(msg);
+        });
+
+        connection.on("UserTyping", function(username, connId) {
+            showTyping(username);
+        });
+
+        connection.start().then(function() {
+            connection.invoke("JoinWorkspace", WORKSPACE_ID);
+            loadMessages();
+        }).catch(err => console.error(err));
+
+        // === CHAT ===
+        function toggleChat() {
+            const panel = document.getElementById('chatPanel');
+            chatOpen = !chatOpen;
+            panel.classList.toggle('open', chatOpen);
+        }
+
+        async function loadMessages() {
+            try {
+                const res = await fetch(`/api/chat/${WORKSPACE_ID}`);
+                const messages = await res.json();
+                const container = document.getElementById('chatMessages');
+                container.innerHTML = '';
+                messages.forEach(m => appendMessage(m));
+                container.scrollTop = container.scrollHeight;
+            } catch(e) {
+                document.getElementById('chatMessages').innerHTML = '<div class="text-center text-muted py-5"><p class="mb-0">Mesaj yüklenemedi</p></div>';
+            }
+        }
+
+        function appendMessage(msg) {
+            const container = document.getElementById('chatMessages');
+            const isMe = msg.username === '@User.Identity?.Name';
+            const div = document.createElement('div');
+            div.className = isMe ? 'chat-msg chat-msg-self' : 'chat-msg chat-msg-other';
+            div.innerHTML = `
+                <div class="msg-bubble">
+                    ${!isMe ? `<span class="msg-author">${msg.username}</span>` : ''}
+                    <span class="msg-text">${escapeHtml(msg.content)}</span>
+                    <span class="msg-time">${msg.createdAt}</span>
+                </div>
+            `;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const content = input.value.trim();
+            if (!content) return;
+            connection.invoke("SendMessage", WORKSPACE_ID, content);
+            input.value = '';
+        }
+
+        document.getElementById('messageInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        let typingTimeout;
+        document.getElementById('messageInput').addEventListener('input', function() {
+            connection.invoke("SendTyping", WORKSPACE_ID);
+        });
+
+        function showTyping(username) {
+            const el = document.getElementById('typingIndicator');
+            el.querySelector('span').textContent = username;
+            el.style.display = 'block';
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => el.style.display = 'none', 2000);
+        }
+
+        // === HEADINGS ===
+        async function addHeading() {
+            const title = prompt('Başlık adını girin:');
+            if (!title) return;
+            try {
+                const res = await fetch('/api/heading', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, workspaceId: WORKSPACE_ID })
+                });
+                if (res.ok) location.reload();
+            } catch(e) { alert('Hata oluştu'); }
+        }
+
+        async function deleteHeading(id) {
+            if (!confirm('Bu başlığı ve tüm kartlarını silmek istediğinize emin misiniz?')) return;
+            try {
+                const res = await fetch(`/api/heading/${id}`, { method: 'DELETE' });
+                if (res.ok) location.reload();
+            } catch(e) { alert('Hata oluştu'); }
+        }
+
+        // === CARDS ===
+        function addCard(headingId) {
+            document.getElementById('cardHeadingId').value = headingId;
+            document.getElementById('cardTitle').value = '';
+            document.getElementById('cardDescription').value = '';
+            new bootstrap.Modal(document.getElementById('cardModal')).show();
+        }
+
+        async function saveCard() {
+            const headingId = parseInt(document.getElementById('cardHeadingId').value);
+            const title = document.getElementById('cardTitle').value.trim();
+            const description = document.getElementById('cardDescription').value.trim();
+            if (!title) { alert('Kart adı gerekli'); return; }
+
+            try {
+                const res = await fetch('/api/card', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, description, headingId })
+                });
+                if (res.ok) location.reload();
+            } catch(e) { alert('Hata oluştu'); }
+        }
+
+        async function deleteCard(id, btn) {
+            if (!confirm('Bu kartı silmek istediğinize emin misiniz?')) return;
+            try {
+                const res = await fetch(`/api/card/${id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    const cardEl = btn.closest('.card-item');
+                    if (cardEl) cardEl.remove();
+                }
+            } catch(e) { alert('Hata oluştu'); }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function copyCode(code) {
+            navigator.clipboard.writeText(code);
+            showToast('Davet kodu kopyalandı!');
+        }
+
+        function showToast(msg) {
+            var t = document.createElement('div');
+            t.className = 'toast-msg';
+            t.textContent = msg;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 2000);
+        }
+    </script>
+}

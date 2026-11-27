@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Yeni Workspace Oluştur";
+}
+
+<div class="container py-4" style="max-width: 500px;">
+    <h2 class="fw-bold mb-4" style="color: #F97316;">Yeni Workspace Oluştur</h2>
+
+    <form asp-action="Create" method="post">
+        <div class="mb-4">
+            <label for="name" class="form-label fw-semibold">Workspace Adı</label>
+            <input type="text" id="name" name="name" class="form-control" placeholder="Örn: Proje Alpha" required />
+        </div>
+        <button type="submit" class="btn btn-brand w-100">Oluştur</button>
+        <a asp-action="Index" class="btn btn-outline-brand w-100 mt-2">İptal</a>
+    </form>
+</div>
